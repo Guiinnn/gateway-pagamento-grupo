@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AmploPay — Suporte</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* Estilos só desta página; shared/styles.css permanece inalterado. */
+    .support-section { margin-bottom: 1.25rem; }
+    .support-full > section, .support-detail, .support-timeline, .support-webhooks, .support-ledger, .support-divergences { margin-top: 1rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .92rem; }
+    th, td { border: 1px solid var(--line, #d7dde5); padding: .45rem .55rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: var(--bg, #f4f6f8); }
+    td.num, th.num { text-align: right; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .timeline-list { list-style: none; padding: 0; margin: .75rem 0 0; }
+    .timeline-event { border-left: 3px solid var(--line, #d7dde5); padding: .5rem .75rem; margin-bottom: .65rem; }
+    .event-heading { display: flex; gap: .75rem; flex-wrap: wrap; align-items: baseline; }
+    .event-actor, .event-entity, .event-transition, .attention-id, .attention-time { display: block; font-size: .85rem; }
+    .event-metadata { max-height: 12rem; overflow: auto; }
+    .webhook-card, .divergence-card { border: 1px solid var(--line, #d7dde5); border-radius: 10px; padding: .75rem; margin-top: .75rem; }
+    .attention-list, .match-list, .open-list { list-style: none; padding: 0; margin: .75rem 0 0; }
+    .attention-link, .match-open, .open-charge, .open-withdrawal { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; background: white; color: var(--primary, #165dff); text-align: left; margin: .35rem 0; }
+    .attention-link[disabled], .match-open[disabled] { opacity: .5; }
+    .match-id { overflow-wrap: anywhere; }
+    .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: .75rem 0; }
+    .balance-box { border: 1px solid var(--line, #d7dde5); border-radius: 10px; padding: .75rem; display: flex; flex-direction: column; gap: .25rem; }
+    .render-state { padding: .5rem 0; }
+    @media (max-width: 640px) { .balance-grid { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>AmploPay</strong>
+    <nav aria-label="Principal">
+      <a href="/checkout.html">Checkout</a>
+      <a href="/producer.html">Vendedor</a>
+      <a href="/provider.html">Provedor falso</a>
+      <a href="/support.html" aria-current="page">Suporte</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Precisam de atenção: bloco no topo; cada item abre a linha do tempo. -->
+    <section id="attentionSection" class="card support-section" aria-labelledby="attentionTitle">
+      <div class="actions" style="margin-top:0">
+        <h2 id="attentionTitle" style="margin:0">Precisam de atenção</h2>
+        <button type="button" id="attentionRefresh">Atualizar</button>
+      </div>
+      <p class="muted">Cobranças em análise, pendentes paradas, saques, webhooks esgotados e divergências.</p>
+      <div id="attentionList" aria-live="polite"></div>
+    </section>
+
+    <section id="searchSection" class="card support-section" aria-labelledby="searchTitle">
+      <h1 id="searchTitle">Suporte técnico</h1>
+      <p class="muted">Busca por ID de cobrança ou saque: ID completo ou só os últimos caracteres (mín. 4). Aceita <code>?q=</code> e <code>?id=</code> na URL.</p>
+      <form id="supportForm">
+        <label>ID de cobrança ou saque
+          <input id="supportQuery" name="q" minlength="4" placeholder="ID completo ou últimos caracteres" autocomplete="off">
+        </label>
+        <div class="actions"><button type="submit">Buscar</button></div>
+      </form>
+      <p id="supportMessage" class="message" role="status"></p>
+    </section>
+
+    <section id="results" class="card support-section" aria-live="polite"></section>
+
+    <section id="balanceSection" class="card support-section" aria-labelledby="balanceTitle">
+      <h2 id="balanceTitle">Saldo</h2>
+      <p class="muted">Consulte por <strong>chave</strong> (Idempotency-Key) e/ou por <strong>produtor</strong>. Valores em R$; API usa centavos.</p>
+      <form id="saldoForm">
+        <label>Chave (key / Idempotency-Key)
+          <input id="saldoKey" name="key" placeholder="chave de idempotência ou ID">
+        </label>
+        <label>Produtor (producer / producer_id)
+          <input id="saldoProducer" name="producer" placeholder="producer">
+        </label>
+        <label>Conta (account, opcional)
+          <input id="saldoAccount" name="account" placeholder="account">
+        </label>
+        <div class="actions"><button type="submit">Consultar saldo</button></div>
+      </form>
+      <div id="saldoResult" aria-live="polite"></div>
+    </section>
+
+    <section id="webhooksSection" class="card support-section" aria-labelledby="webhooksTitle">
+      <h2 id="webhooksTitle">Webhooks</h2>
+      <form id="webhookFilterForm">
+        <div class="row2">
+          <label>Filtro por status
+            <input id="webhookStatus" name="status" placeholder="PENDING, DELIVERED, FAILED…">
+          </label>
+          <label>Filtro por tipo de evento
+            <input id="webhookEventType" name="event_type" placeholder="payment.approved…">
+          </label>
+        </div>
+        <div class="actions"><button type="submit">Filtrar</button></div>
+      </form>
+      <div id="webhooksList" aria-live="polite"></div>
+    </section>
+
+    <section id="eventsSection" class="card support-section" aria-labelledby="eventsTitle">
+      <h2 id="eventsTitle">Eventos</h2>
+      <form id="eventFilterForm">
+        <div class="row2">
+          <label>Filtro por tipo (event_type)
+            <input id="eventType" name="event_type" placeholder="charge.created, webhook.failed…">
+          </label>
+          <label>Entidade (entity_type)
+            <input id="entityType" name="entity_type" placeholder="charge, withdrawal…">
+          </label>
+        </div>
+        <div class="row2">
+          <label>Origem (actor)
+            <input id="actor" name="actor" placeholder="gateway, fake-provider…">
+          </label>
+          <label>Busca (q)
+            <input id="eventQ" name="q" placeholder="ID">
+          </label>
+        </div>
+        <div class="actions"><button type="submit">Filtrar</button></div>
+      </form>
+      <div id="eventsList" aria-live="polite"></div>
+    </section>
+
+    <section id="conciliationSection" class="card support-section" aria-labelledby="conciliationTitle">
+      <div class="actions" style="margin-top:0">
+        <h2 id="conciliationTitle" style="margin:0">Conciliação</h2>
+        <button type="button" id="reconciliationRefresh">Atualizar</button>
+      </div>
+      <p class="muted">Tabela gateway x provedor: cobrança/saque, status no gateway, status no provedor, diferença. Conciliar cobranças com <code>POST /charges/:id/reconcile</code>.</p>
+      <div id="conciliationList" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="/support.js" defer></script>
+</body>
+</html>

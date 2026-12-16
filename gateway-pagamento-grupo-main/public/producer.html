@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AmploPay — Vendedor</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <strong>AmploPay</strong>
+    <nav aria-label="Principal">
+      <a href="/checkout.html">Checkout</a>
+      <a href="/producer.html" aria-current="page">Vendedor</a>
+      <a href="/provider.html">Provedor falso</a>
+      <a href="/support.html">Suporte</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Vendedor</h1>
+      <p class="muted">Saldo, vendas e saques simulados. Nenhum dado real.</p>
+      <p id="pageMessage" class="message" role="status"></p>
+    </section>
+
+    <section class="card" aria-label="Saldo">
+      <div class="actions">
+        <button type="button" id="refreshBalance">Atualizar saldo</button>
+        <button type="button" id="releasePending">Liberar saldo pendente</button>
+      </div>
+      <p id="balanceMessage" class="message" role="status"></p>
+      <p id="balanceError" class="message error" role="alert"></p>
+      <p id="saldoAviso" class="message error" role="alert" hidden></p>
+      <div class="row2" id="balanceGrid">
+        <article class="result"><h2>Disponível</h2><p id="saldoDisponivel">R$ 0,00</p></article>
+        <article class="result"><h2>A liberar</h2><p id="saldoALiberar">R$ 0,00</p></article>
+        <article class="result"><h2>Total</h2><p id="saldoTotal">R$ 0,00</p></article>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Saque</h2>
+      <form id="withdrawalForm" novalidate>
+        <div class="row2">
+          <label>Valor (R$)
+            <input id="saqueValor" name="valor" inputmode="decimal" placeholder="480,00" required>
+          </label>
+          <label>Resposta do banco
+            <select id="saqueProviderAction" name="provider_action">
+              <option value="usar_modo_ativo" selected>Usar modo ativo do Provedor</option>
+              <option value="ok">ok</option>
+              <option value="recusa">recusa</option>
+              <option value="timeout">timeout</option>
+              <option value="erro500">erro 500</option>
+              <option value="demora">demora→ok</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="key-box" aria-label="Idempotency-Key saque">
+          <span>Idempotency-Key</span>
+          <code id="saqueKeyParcial"></code>
+          <button type="button" id="copiarSaqueKey">Copiar</button>
+          <button type="button" id="novoSaque">Novo saque</button>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="sacar">Solicitar saque</button>
+          <button type="button" id="reenviarSaque" disabled>Reenviar mesmo pedido</button>
+        </div>
+      </form>
+
+      <p id="saqueMensagem" class="message" role="status"></p>
+      <section id="saqueResposta" class="result" hidden>
+        <h3>Resposta recebida</h3>
+        <dl>
+          <dt>ID</dt><dd id="saqueRespostaId"></dd>
+          <dt>Status</dt><dd id="saqueRespostaStatus"></dd>
+          <dt>Resposta do provedor</dt><dd id="saqueRespostaProvider"></dd>
+          <dt>Replay idempotente</dt><dd id="saqueRespostaReplay"></dd>
+        </dl>
+      </section>
+    </section>
+
+    <section class="card">
+      <h2>Vendas</h2>
+      <p id="salesMessage" class="message" role="status"></p>
+      <p id="salesError" class="message error" role="alert"></p>
+      <div class="actions"><button type="button" id="refreshSales">Atualizar vendas</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Data</th><th>Método</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="salesBody"><tr><td colspan="6" class="muted">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Saques</h2>
+      <p id="withdrawalsMessage" class="message" role="status"></p>
+      <p id="withdrawalsError" class="message error" role="alert"></p>
+      <div class="actions"><button type="button" id="refreshWithdrawals">Atualizar saques</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Data</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="withdrawalsBody"><tr><td colspan="5" class="muted">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted">Não há estorno em saque.</p>
+    </section>
+  </main>
+
+  <script src="/producer.js" defer></script>
+</body>
+</html>

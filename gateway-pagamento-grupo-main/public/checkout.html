@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AmploPay — Checkout</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <strong>AmploPay</strong>
+    <nav aria-label="Principal">
+      <a href="/checkout.html" aria-current="page">Checkout</a>
+      <a href="/producer.html">Vendedor</a>
+      <a href="/provider.html">Provedor falso</a>
+      <a href="/support.html">Suporte</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Checkout</h1>
+      <p class="muted">Pagamento simulado. Nenhum dado real.</p>
+
+      <form id="checkoutForm" novalidate>
+        <div class="row2">
+          <label>Valor (R$)
+            <input id="valor" name="valor" inputmode="decimal" placeholder="19,70" value="19,70" required>
+          </label>
+          <label>Método de pagamento
+            <select id="metodo" name="metodo" required>
+              <option value="pix">Pix</option>
+              <option value="card">Cartão</option>
+            </select>
+          </label>
+        </div>
+
+        <label>Descrição (opcional)
+          <input id="descricao" name="descricao" maxlength="200" placeholder="Compra simulada">
+        </label>
+
+        <label>Nome
+          <input id="nome" name="nome" required placeholder="Comprador Fictício">
+        </label>
+
+        <div class="row2">
+          <label>E-mail
+            <input id="email" name="email" type="email" required placeholder="comprador@example.com">
+          </label>
+          <label>Documento (CPF fictício)
+            <input id="documento" name="documento" required placeholder="123.456.789-00" maxlength="14" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="key-box" aria-label="Idempotency-Key">
+          <span>Idempotency-Key</span>
+          <code id="keyParcial"></code>
+          <button type="button" id="copiarKey">Copiar</button>
+          <button type="button" id="novaCobranca">Nova cobrança</button>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="pagar">Enviar cobrança</button>
+          <button type="button" id="reenviar" disabled>Reenviar mesmo pedido</button>
+        </div>
+      </form>
+
+      <p id="mensagem" class="message" role="status"></p>
+
+      <section id="resultado" class="result" hidden>
+        <h2>Cobrança</h2>
+        <dl>
+          <dt>ID</dt><dd id="resultadoId"></dd>
+          <dt>Status</dt><dd id="resultadoStatus"></dd>
+          <dt>Método</dt><dd id="resultadoMetodo"></dd>
+          <dt>Replay idempotente</dt><dd id="resultadoReplay"></dd>
+        </dl>
+
+        <div id="pixBox" hidden>
+          <h3>Código Pix (simulado)</h3>
+          <pre id="pixCode"></pre>
+          <button type="button" id="copiarPix">Copiar código Pix</button>
+        </div>
+
+        <div id="cardResult" hidden>
+          <p id="cardTexto">Resultado do cartão recebido.</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="atualizar">Atualizar status</button>
+          <a id="suporteLink" href="/support.html">Suporte</a>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/checkout.js" defer></script>
+</body>
+</html>

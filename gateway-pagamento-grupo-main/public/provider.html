@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AmploPay — Provedor falso</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <strong>AmploPay</strong>
+    <nav aria-label="Principal">
+      <a href="/checkout.html">Checkout</a>
+      <a href="/producer.html">Vendedor</a>
+      <a href="/provider.html" aria-current="page">Provedor falso</a>
+      <a href="/support.html">Suporte</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Provedor falso</h1>
+      <p class="muted">Teste pagamentos sem dinheiro real. Escolha o que o banco/provedor vai fazer.</p>
+      <p id="pageMessage" class="message" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Simulação</h2>
+
+      <label>Modo ativo
+        <select id="modeSelect">
+          <option value="pay_pix">pagar Pix</option>
+          <option value="approve_card">aprovar cartão</option>
+          <option value="decline_card">recusar cartão</option>
+          <option value="delay">atrasar</option>
+          <option value="timeout">timeout</option>
+          <option value="error500">erro 500</option>
+        </select>
+      </label>
+
+      <p class="muted">
+        Modo ativo salvo: <strong id="activeModeLabel">pagar Pix</strong>
+      </p>
+      <p id="modeMessage" class="message" role="status"></p>
+
+      <section class="result" aria-label="Teste extra">
+        <h3>Pix pago sem avisar o gateway</h3>
+        <p>
+          Em uma cobrança Pix pendente, use a ação <strong>Pix pago sem avisar o gateway</strong>.
+          O provedor recebeu, mas o sistema ainda não foi avisado. Clique em <strong>Conciliar</strong>.
+        </p>
+      </section>
+
+      <details class="result">
+        <summary>Detalhes técnicos</summary>
+        <p class="muted">
+          Modo persistido <code id="activeMode">pay_pix</code>.
+          `POST /provider/simulate`, `POST /charges/:id/reconcile`.
+          Divergência `PROVIDER_PAID_GATEWAY_NOT_PAID`;
+          resposta `PROVIDER_CONFIRMED_GATEWAY_NOT_NOTIFIED`.
+          O modo ativo vale para cobrança e saque no documento; nesta tela saque é só documentação.
+        </p>
+        <div id="modeMap"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Cobranças pendentes</h2>
+      <p class="muted">Escolha uma cobrança abaixo e veja o resultado.</p>
+      <div class="actions">
+        <button type="button" id="refreshCharges">Atualizar cobranças</button>
+      </div>
+      <p id="pendingMessage" class="message" role="status"></p>
+      <div id="pendingCharges">
+        <p class="muted">Carregando…</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Resposta do provedor</h2>
+      <p id="providerMessage" class="message" role="status"></p>
+      <p id="providerError" class="message error" role="alert"></p>
+      <div id="providerResponse" class="result">
+        <p class="muted">Nenhuma resposta ainda.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Avisos enviados ao produtor</h2>
+      <p class="muted">
+        Receptor local em <a href="http://localhost:4000" target="_blank" rel="noreferrer">localhost:4000</a>.
+        Ligue, escolha como ele responde e veja o que chegou.
+      </p>
+
+      <div class="row2">
+        <label>Receptor ligado
+          <input type="checkbox" id="receptorOnline">
+          <span id="receptorOnlineStatus">desligado</span>
+        </label>
+        <label>Resposta do receptor
+          <select id="receptorMode">
+            <option value="ok">ok</option>
+            <option value="500">500</option>
+            <option value="301">301</option>
+            <option value="lento">lento</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="receptorMessage" class="message" role="status"></p>
+      <p id="receptorError" class="message error" role="alert"></p>
+
+      <div class="actions">
+        <button type="button" id="refreshReceptor">Atualizar receptor</button>
+        <button type="button" id="refreshReceptorLog">Atualizar log</button>
+      </div>
+
+      <details class="result">
+        <summary>Detalhes técnicos</summary>
+        <dl>
+          <dt>online</dt><dd id="receptorOnlineValue">desligado</dd>
+          <dt>mode</dt><dd id="receptorModeValue">ok</dd>
+          <dt>receiver_mode</dt><dd id="receptorReceiverModeValue">ok</dd>
+          <dt>Location</dt><dd id="receptorLocation">—</dd>
+          <dt>redirect_target</dt><dd id="receptorRedirectTarget">—</dd>
+          <dt>slow_delay_ms</dt><dd id="receptorSlowDelayMs">—</dd>
+        </dl>
+      </details>
+
+      <h3>Log do que recebeu</h3>
+      <form id="receptorLogForm">
+        <label>Busca no log
+          <input id="receptorLogQuery" name="q" placeholder="evento, cobrança, assinatura, resposta…">
+        </label>
+        <div class="actions"><button type="submit">Filtrar log</button></div>
+      </form>
+      <p id="receptorLogMessage" class="message" role="status"></p>
+      <div id="receptorLog">
+        <p class="muted">Carregando…</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/provider.js" defer></script>
+</body>
+</html>
